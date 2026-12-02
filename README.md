@@ -1,52 +1,124 @@
+<div align="center">
+
 # chat-digest
 
-一个面向 AI Agent 的**跨平台本地聊天记录汇总 Skill（微信 / QQ）**：通过统一的 `ChatProvider` 接口将“数据采集”与“汇总降噪”彻底解耦，按天生成结构化的 Markdown 与 JSON 日报（含概览、待办信号、链接资料、活跃会话）。
+**A cross-platform local chat digest Agent Skill (`SKILL.md`) for WeChat & QQ — unified read-only provider architecture for daily Markdown & JSON summaries · 微信/QQ 跨平台聊天日报**
 
-## 架构设计
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)](./scripts/digest.py)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-10B981)](./SKILL.md)
+[![Architecture](https://img.shields.io/badge/Local--First-Read--Only%20%7C%20OneBot%2011-0EA5E9)](#platform-matrix--prerequisites)
 
-```text
-上层（平台无关）  scripts/digest.py          → 归一化 / 降噪 / 信号提取 / 产出日报
-                        ↑ 只依赖 ChatProvider 接口
-下层（平台相关）  scripts/provider_wechat.py   (基于 wechat-cli 本地只读查询)
-                 scripts/provider_qq.py       (本地明文/已解密 nt_msg.db 只读)
-                 scripts/provider_qq_onebot.py + scripts/onebot_sink.py (OneBot 11 在线事件)
+<p>
+  <strong>English</strong> · <a href="./README.zh-CN.md">简体中文</a>
+</p>
+
+</div>
+
+---
+
+## Why This Exists
+
+Important deadlines and announcements get buried under hundreds of "+1", "received", and promotional messages across WeChat and QQ groups every day. **chat-digest** separates platform-specific message reading (`ChatProvider`) from denoising, deadline detection, and daily report generation—producing clean `<YYYY-MM-DD>.md` and `.json` digests locally without ever sending messages or uploading chat logs.
+
+![chat-digest preview](./assets/preview.svg)
+
+---
+
+## Key Features & Architecture
+
+- **Decoupled `ChatProvider` Abstraction (`scripts/chat_provider.py`)**: Upper-layer normalization, filtering, and reporting (`digest.py`) depend only on `doctor()`, `list_chats()`, and `fetch()`—adding a new chat platform requires zero changes to the digest engine.
+- **Noise Reduction & Signal Scoring**: Drops short acknowledgments (`已填` / `收到` / `+1` / emojis) and promo spam (unless `@所有人`), ranks strong action signals (`截止`, `报名`, `提交`, `缴费`, `考试`, `作业`) vs. weak signals (promoted only when paired with a date/time clue).
+- **Honest Status Reporting**: Each provider reports explicit readiness via `doctor()`; unavailable platforms are clearly marked `未就绪` in the digest with reasons—never fabricated.
+- **Pipeline Handoff (`run_daily.py --json`)**: Emits `BRIEF_JSON` summaries for LLM post-processing and feeds structured `<YYYY-MM-DD>.json` reports straight into [todo-sync](https://github.com/gleasonzheng-jpg/todo-sync).
+
+```mermaid
+flowchart LR
+    P1["provider_wechat.py (wechat-cli)"] --> I["ChatProvider Interface (doctor / list_chats / fetch)"]
+    P2["provider_qq.py (decrypted nt_msg.db)"] --> I
+    P3["provider_qq_onebot.py + onebot_sink.py (OneBot 11)"] --> I
+    I --> E["digest.py (Denoise + Signals + Deadlines)"]
+    E --> O1["~/Documents/每日消息汇总/YYYY-MM-DD.md"]
+    E --> O2["YYYY-MM-DD.json -> todo-sync"]
 ```
 
-- **可扩展 Provider**：新增聊天平台只需实现一个 `@register` 的 `ChatProvider` 子类（`doctor()`、`list_chats()`、`fetch()`），上层汇总引擎无需改动。
-- **分级降噪与信号提取**：过滤“收到 / 已填 / +1 / 表情”等回应与商业推广（`@所有人` 除外），区分强信号词（截止、报名、提交、缴费、考试、作业等）与弱信号词（需附带日期线索才记为待办）。
-- **诚实状态报告**：每个平台通过 `doctor()` 显式声明连通状态与不可用原因，日报中如实标注，绝不编造内容。
+---
 
-## 目录结构
+## Example Output
+
+<details>
+<summary>View sample doctor check & generated daily digest Markdown (synthesized example)</summary>
+
+**`python3 -S scripts/digest.py doctor`**
 
 ```text
-chat-digest/
-├── SKILL.md                          # Skill 主指令、命令用法、配置格式与安全边界
-├── references/
-│   └── providers.md                  # 微信 / QQ 接入链路范围、限制与定时任务说明
-├── scripts/
-│   ├── chat_provider.py              # ChatProvider 抽象基类与统一数据结构
-│   ├── digest.py                     # 平台无关的汇总、降噪、信号提取与日报生成引擎
-│   ├── run_daily.py                  # 每日定时汇总入口（默认汇总前一天，支持 --json）
-│   ├── provider_wechat.py            # 微信只读 Provider（依赖 wechat-cli）
-│   ├── provider_qq.py                # QQ 本地数据库只读 Provider（明文/解密快照）
-│   ├── provider_qq_onebot.py         # QQ OneBot 11 事件消费 Provider
-│   └── onebot_sink.py                # OneBot 11 HTTP 上报事件本地落盘服务
-├── LICENSE
-└── README.md
+[OK ] 微信   wechat-cli 就绪，20 个库可读
+        keys: ~/.wechat-cli/all_keys.json
+[NO ] QQ     nt_msg.db 为 SQLCipher 加密且 QQ.app 为 hardened runtime；可配置 decrypted_dir 或改用 OneBot
 ```
 
-## 安装与配置
+**Generated `<YYYY-MM-DD>.md` Digest Excerpt**
+
+```markdown
+# 每日消息汇总 · 2026-11-13
+
+> 统计窗口 2026-11-13 00:00 → 2026-11-13 23:59 ｜ 生成于 2026-11-14 00:00
+> 覆盖平台：微信｜未接入：QQ
+
+## 一、概览
+
+| 指标 | 数值 |
+|---|---|
+| 有效消息 | 184 条 |
+| 活跃会话 | 9 个 |
+| 待办/通知类条目 | 3 条 |
+
+## 二、需要处理（含截止/报名/提交等信号）
+
+- **14:20｜课程通知群**（教务老师）
+  【群公告】请于 11 月 16 日 18:00 前提交实验分组确认表。
+  · 信号：提交、确认
+  · 时间线索：11 月 16 日
+
+## 五、平台接入状态
+
+| 平台 | 状态 | 说明 |
+|---|---|---|
+| 微信 | 就绪 | wechat-cli 本地只读可用 |
+| QQ | 未就绪 | 本地库加密，未配置 decrypted_dir |
+```
+
+</details>
+
+---
+
+## Platform Matrix & Prerequisites
+
+| Provider | Mechanism | Prerequisites | Status / Notes |
+|---|---|---|---|
+| **WeChat (`provider_wechat.py`)** | Local SQLite read via `wechat-cli` | [py-wechat-cli](https://github.com/jidechao/py-wechat-cli) (`0.2.4+`) + `~/.wechat-cli/all_keys.json` | ✅ Ready offline without requiring WeChat UI open |
+| **QQ Local (`provider_qq.py`)** | Direct read of plaintext / decrypted `nt_msg.db` | Plaintext DB or `providers.qq.decrypted_dir` snapshot | ⚙️ Requires pre-decrypted snapshot (macOS QQ uses hardened runtime) |
+| **QQ OneBot (`provider_qq_onebot.py`)** | Consumes OneBot 11 HTTP POST events | `onebot_sink.py` + OneBot 11 backend (e.g., LLBot / SnowLuma) | ⚙️ Ready when backend posts events to `127.0.0.1:8788` |
+
+> **Tip**: If enabling `qq_onebot`, disable `providers.qq.enabled` in `~/.chat-access/config.json` to avoid duplicate QQ provider entries.
+
+---
+
+## Quick Start
+
+### 1. Install & Configure
 
 ```bash
 git clone https://github.com/gleasonzheng-jpg/chat-digest.git
 
-# 安装到你的 Agent skills 目录（按实际工具选择其一）
+# Symlink for Antigravity / Gemini CLI
 ln -s "$(pwd)/chat-digest" ~/.gemini/config/skills/chat-digest
-# 或
+
+# Or copy to Claude Code / WorkBuddy
 cp -R chat-digest ~/.workbuddy/skills/chat-digest
 ```
 
-在 `~/.chat-access/config.json` 中配置输出目录与各平台开关：
+Create `~/.chat-access/config.json`:
 
 ```json
 {
@@ -59,31 +131,69 @@ cp -R chat-digest ~/.workbuddy/skills/chat-digest
 }
 ```
 
-## 常用命令
+### 2. Run Digest Commands
 
 ```bash
 cd scripts
 
-python3 -S digest.py doctor                   # 检查各平台连通状态
-python3 -S digest.py list                     # 查看活跃会话清单
-python3 -S digest.py run --date 2026-11-13    # 汇总指定日期消息
-python3 -S run_daily.py                       # 汇总昨天（适合定时任务）
-python3 -S run_daily.py --json                # 附带 BRIEF_JSON 摘要供模型二次加工
+python3 -S digest.py doctor                   # Check platform connectivity
+python3 -S digest.py list                     # List active chats
+python3 -S digest.py run --date 2026-11-13    # Build digest for a specific date
+python3 -S run_daily.py                       # Build yesterday's digest (for cron)
+python3 -S run_daily.py --json                # Print BRIEF_JSON for LLM summary
 ```
 
-如使用 QQ OneBot 11 链路，启动本地事件接收服务并在协议端（如 LLBot / SnowLuma）将 HTTP 上报指向 `http://127.0.0.1:8788/`：
+Optional OneBot 11 local event sink (configure your protocol adapter's HTTP POST target to `http://127.0.0.1:8788/`):
 
 ```bash
 python3 -S scripts/onebot_sink.py --port 8788
 ```
 
-产物默认输出为 `~/Documents/每日消息汇总/<日期>.md` 与同名 `.json`，可与配套 Skill [todo-sync](https://github.com/gleasonzheng-jpg/todo-sync) 串联使用。
+---
 
-## 安全与使用边界
+## Repository Structure
 
-- **只读**：不发送、不回复、不修改任何聊天记录。
-- **纯本地**：聊天内容与本地解密密钥均保存在本机，不对外上传。
-- **如实报错**：读不到的平台直接标注 `未就绪` 并给出原因。
+```text
+chat-digest/
+├── SKILL.md                          # Skill instructions, CLI usage & boundaries
+├── assets/
+│   └── preview.svg                   # Architecture preview graphic
+├── references/
+│   └── providers.md                  # Platform scope, QQ constraints & cron workflow
+├── scripts/
+│   ├── chat_provider.py              # ChatProvider abstract base class & Message schema
+│   ├── digest.py                     # Platform-agnostic denoise, scoring & report builder
+│   ├── run_daily.py                  # Daily cron entry point (defaults to yesterday)
+│   ├── provider_wechat.py            # WeChat read-only provider via wechat-cli
+│   ├── provider_qq.py                # QQ local DB provider (plaintext / decrypted_dir)
+│   ├── provider_qq_onebot.py         # QQ OneBot 11 event provider
+│   └── onebot_sink.py                # Lightweight local OneBot 11 HTTP event sink
+├── LICENSE
+├── README.md
+└── README.zh-CN.md
+```
+
+---
+
+## Privacy & Boundaries
+
+- **Strictly Read-Only**: Never sends, replies to, or alters any message.
+- **Local-First**: Chat histories and decryption keys remain exclusively on your machine.
+- **Honest Failure Modes**: Unreachable platforms are reported transparently via `doctor()`.
+
+---
+
+## Related Agent Skills
+
+Explore the complete suite at [gleasonzheng-jpg](https://github.com/gleasonzheng-jpg):
+
+| Skill | Focus | Links |
+|---|---|---|
+| **prompt-enhancer** | Intent-preserving prompt optimizer & deterministic validator | [Repo](https://github.com/gleasonzheng-jpg/prompt-enhancer) · [中文](https://github.com/gleasonzheng-jpg/prompt-enhancer/blob/main/README.zh-CN.md) |
+| **wechat-video-digest** | WeChat articles & videos → fact-checked Obsidian notes | [Repo](https://github.com/gleasonzheng-jpg/wechat-video-digest) · [中文](https://github.com/gleasonzheng-jpg/wechat-video-digest/blob/main/README.zh-CN.md) |
+| **xhs-science-digest** | Xiaohongshu science posts → verified Obsidian cards | [Repo](https://github.com/gleasonzheng-jpg/xhs-science-digest) · [中文](https://github.com/gleasonzheng-jpg/xhs-science-digest/blob/main/README.zh-CN.md) |
+| **chat-digest** | Cross-platform WeChat & QQ local daily chat digest | [Repo](https://github.com/gleasonzheng-jpg/chat-digest) · [中文](./README.zh-CN.md) |
+| **todo-sync** | Actionable todo extractor, outbox contract & guarded QQ bot | [Repo](https://github.com/gleasonzheng-jpg/todo-sync) · [中文](https://github.com/gleasonzheng-jpg/todo-sync/blob/main/README.zh-CN.md) |
 
 ## License
 

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="540" viewBox="0 0 1200 540" role="img" aria-label="chat-digest architecture preview">
+  <defs>
+    <linearGradient id="topGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#58A6FF" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#79C0FF" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#58A6FF" stop-opacity="0.22"/>
+    </linearGradient>
+    <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+      <path d="M0,1 L7,4 L0,7 Z" fill="#58A6FF"/>
+    </marker>
+  </defs>
+
+  <!-- Outer Canvas -->
+  <rect x="0" y="0" width="1200" height="540" rx="16" fill="#0D1117"/>
+  <rect x="24" y="24" width="1152" height="492" rx="12" fill="#161B22" stroke="#30363D" stroke-width="1.5"/>
+
+  <!-- Title Bar -->
+  <path d="M24,36 C24,29.373 29.373,24 36,24 L1164,24 C1170.627,24 1176,29.373 1176,36 L1176,68 L24,68 Z" fill="#1C2128"/>
+  <line x1="24" y1="68" x2="1176" y2="68" stroke="#30363D" stroke-width="1"/>
+  <circle cx="50" cy="46" r="6" fill="#FF5F56"/>
+  <circle cx="70" cy="46" r="6" fill="#FFBD2E"/>
+  <circle cx="90" cy="46" r="6" fill="#27C93F"/>
+  <text x="114" y="51" fill="#E6EDF3" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="14" font-weight="600">gleasonzheng-jpg / chat-digest</text>
+  <rect x="954" y="33" width="200" height="26" rx="13" fill="#122138" stroke="#58A6FF" stroke-width="1"/>
+  <text x="1054" y="50" text-anchor="middle" fill="#58A6FF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="600">LOCAL-FIRST · READ-ONLY</text>
+
+  <!-- Header Strip -->
+  <rect x="48" y="84" width="1104" height="44" rx="8" fill="url(#topGlow)" stroke="#30363D" stroke-width="1"/>
+  <text x="68" y="111" fill="#E6EDF3" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="15" font-weight="600">Cross-Platform Local Chat Digesting via Unified ChatProvider Architecture (WeChat &amp; QQ)</text>
+  <line x1="376" y1="312" x2="412" y2="312" stroke="#58A6FF" stroke-width="2.2" marker-end="url(#arrowHead)"/>
+  <line x1="788" y1="312" x2="824" y2="312" stroke="#58A6FF" stroke-width="2.2" marker-end="url(#arrowHead)"/>
+  <!-- Card 1 -->
+  <rect x="48" y="146" width="320" height="330" rx="10" fill="#0D1117" stroke="#30363D" stroke-width="1.2"/>
+  <rect x="48" y="146" width="320" height="4" rx="2" fill="#79C0FF"/>
+  <rect x="66" y="164" width="114" height="22" rx="6" fill="#1C2128" stroke="#79C0FF" stroke-width="1"/>
+  <text x="75" y="179" fill="#79C0FF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">01 PROVIDERS</text>
+  <text x="66" y="210" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700">Pluggable ChatProviders</text>
+  <line x1="66" y1="222" x2="350" y2="222" stroke="#21262D" stroke-width="1"/>
+  <rect x="66" y="240" width="284" height="64" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="78" y="260" fill="#3FB950" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">provider_wechat.py [READY]</text>
+  <text x="78" y="279" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">wechat-cli local decrypted SQLite</text>
+  <rect x="66" y="316" width="284" height="64" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="78" y="336" fill="#FFA657" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">provider_qq.py [DECRYPTED_DIR]</text>
+  <text x="78" y="355" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">Plaintext or decrypted nt_msg.db</text>
+  <rect x="66" y="392" width="284" height="68" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="78" y="412" fill="#58A6FF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">provider_qq_onebot.py + sink</text>
+  <text x="78" y="431" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">OneBot 11 HTTP events -&gt; port 8788</text>
+  <!-- Card 2 -->
+  <rect x="420" y="146" width="360" height="330" rx="10" fill="#0D1117" stroke="#30363D" stroke-width="1.2"/>
+  <rect x="420" y="146" width="360" height="4" rx="2" fill="#58A6FF"/>
+  <rect x="438" y="164" width="90" height="22" rx="6" fill="#1C2128" stroke="#58A6FF" stroke-width="1"/>
+  <text x="447" y="179" fill="#58A6FF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">02 ENGINE</text>
+  <text x="438" y="210" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700">digest.py &amp; run_daily.py</text>
+  <line x1="438" y1="222" x2="762" y2="222" stroke="#21262D" stroke-width="1"/>
+  <rect x="438" y="240" width="324" height="96" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="450" y="260" fill="#58A6FF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">UNIFIED PROVIDER CONTRACT</text>
+  <text x="450" y="279" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">doctor()     -&gt; explicit status</text>
+  <text x="450" y="297" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">list_chats() -&gt; skip cold chats</text>
+  <text x="450" y="315" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">fetch(t0,t1) -&gt; Message(kind,text)</text>
+  <rect x="438" y="348" width="324" height="118" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="450" y="368" fill="#79C0FF" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">DENOISE &amp; SIGNAL SCORING</text>
+  <text x="450" y="387" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">- Drop &#x27;+1/ok/emoji&#x27; &amp; promos</text>
+  <text x="450" y="405" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">- Strong words (DDL/submit/exam)</text>
+  <text x="450" y="423" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">- Weak words + deadline date</text>
+  <text x="450" y="441" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">- Always keep @all announcements</text>
+  <!-- Card 3 -->
+  <rect x="832" y="146" width="320" height="330" rx="10" fill="#0D1117" stroke="#30363D" stroke-width="1.2"/>
+  <rect x="832" y="146" width="320" height="4" rx="2" fill="#3FB950"/>
+  <rect x="850" y="164" width="90" height="22" rx="6" fill="#1C2128" stroke="#3FB950" stroke-width="1"/>
+  <text x="859" y="179" fill="#3FB950" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">03 DIGEST</text>
+  <text x="850" y="210" fill="#F0F6FC" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" font-weight="700">Daily Markdown + JSON</text>
+  <line x1="850" y1="222" x2="1134" y2="222" stroke="#21262D" stroke-width="1"/>
+  <rect x="850" y="240" width="284" height="134" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="862" y="260" fill="#3FB950" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">YYYY-MM-DD.md / .json</text>
+  <text x="862" y="279" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">1. Overview &amp; Platform Status</text>
+  <text x="862" y="297" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">2. Actionable Todo Highlights</text>
+  <text x="862" y="315" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">3. Extracted Links &amp; Resources</text>
+  <text x="862" y="333" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">4. Active Chat Breakdown</text>
+  <text x="862" y="351" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">Honest report when unready</text>
+  <rect x="850" y="386" width="284" height="80" rx="8" fill="#161B22" stroke="#30363D" stroke-width="1"/>
+  <text x="862" y="406" fill="#3FB950" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11" font-weight="700">PIPELINE HANDOFF</text>
+  <text x="862" y="425" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">run_daily.py --json -&gt; BRIEF_JSON</text>
+  <text x="862" y="443" fill="#C9D1D9" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">Feeds directly into todo-sync</text>
+
+  <!-- Footer -->
+  <text x="48" y="500" fill="#8B949E" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">Outputs: ~/Documents/&lt;Daily-Digest&gt;/&lt;YYYY-MM-DD&gt;.md &amp; .json  ·  Strictly Read-Only &amp; Local</text>
+  <text x="1152" y="500" text-anchor="end" fill="#6E7681" font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace" font-size="11.5">MIT License · github.com/gleasonzheng-jpg/chat-digest</text>
+</svg>
